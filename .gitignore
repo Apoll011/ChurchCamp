@@ -1,0 +1,5 @@
+# created by virtualenv automatically
+bin/
+lib/
+.DS_STORE
+pyvenv.cfg
