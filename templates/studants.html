@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Tables{% endblock %}
+{% block body %}
+<div class="col-md-12 graphs">
+  <div class="xs">
+    <h3>Basic Tables</h3>
+    <div class="panel panel-info" data-widget="{&quot;draggable&quot;: &quot;false&quot;}" data-widget-static="">
+      <div class="panel-body no-padding">
+        <table class="table table-striped">
+          <thead>
+            <tr class="warning">
+              <th>ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Point</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Tiago Bernardo</td>
+              <td>16</td>
+              <td>250</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Eber Rodrigues</td>
+              <td>16</td>
+              <td>240</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block script%}
+<link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet">
+<!-- Metis Menu Plugin JavaScript -->
+<script src="{{ url_for('static', filename='js/metisMenu.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/custom.js') }}"></script>
+{% endblock %}
