@@ -3,3 +3,4 @@ bin/
 lib/
 .DS_STORE
 pyvenv.cfg
+engine/

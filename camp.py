@@ -1,4 +1,6 @@
 from enum import Enum
+import json
+import pickle
 from uuid import uuid4, UUID
 from dataclasses import dataclass
 
@@ -75,7 +77,7 @@ class Studant:
             "name": "",
             "age": "0",
             "address": "",
-            "responsable_name": "",
+            "responsable": "",
             "responsable_number": ""
         } | data
 
@@ -89,10 +91,10 @@ class Studant:
 
         classe = Classes.from_age(int(age))
         
-        if data["responsable_name"] == "":
+        if data["responsable"] == "":
             responsable_name = Classes.get_responsable(classe)
         else:
-            responsable_name = data["responsable_name"]
+            responsable_name = data["responsable"]
         
         if data["responsable_number"] == "":
             responsable_number = "+238 000000000" #TODO: Change this to Church Number
@@ -155,7 +157,8 @@ class Camp:
     def add_studant(self, data):
         studant = Studant.from_json(data)
         self.studants[studant.get_id()] = studant
-    
+        self.save()
+
     def get_all_from_classe(self, classe: Classes) -> list[dict[str, str | int]]:
         s_c = []
         for studant_id in self.studants:
@@ -212,3 +215,29 @@ class Camp:
             if name.lower() in studant.get_name().lower():
                 list.append(studant.get_id())    
         return list 
+    
+    def save(self):
+        """
+        Saves the students to the file.
+        """
+        with open("engine/database.camp", "wb") as file:
+            pickle.dump(self.studants, file)
+        
+        with open("engine/database.json", "w") as file:
+            f = {}
+            for id in self.studants:
+                f[id] = self.studants[id].json()
+            json.dump(f, file, indent=4)
+    
+    @staticmethod
+    def reuse():
+        """
+        Reuses the database from the file.
+        """
+        camp = Camp()
+        try:
+            with open("engine/database.camp", "rb") as file:
+                camp.studants = pickle.load(file)
+        except FileNotFoundError:
+            pass
+        return camp

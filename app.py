@@ -1,31 +1,39 @@
 import camp
-from flask import Flask, render_template
+from flask import Flask, render_template, request, redirect, url_for
 
-camping = camp.Camp()
-
-camping.add_studant({"name": "Tiago Bernardo", "age": "16"})
-camping.add_studant({"name": "Eber Rodrigues", "age": "16"})
-camping.add_studant({"name": "Zayen", "age": "7"})
-camping.add_studant({"name": "Roger", "age": "10"})
-
-tiago = camping.search_by_name("Tiago")[0]
-
-camping.add_point(tiago, {"book": True, "presence": True})
-
-eber = camping.search_by_name("Eber")[0]
-
-camping.add_point(eber, {"book": True, "presence": True})
-
-zayen = camping.search_by_name("Zayen")[0]
-
-camping.add_point(zayen, {"book": False, "presence": True})
+camping = camp.Camp.reuse()
 
 app = Flask("ChurchCamp")
+
+
+def convert_immutable_multidict_to_dict(immutable_multidict):
+    """
+    Convert an ImmutableMultiDict to a regular dictionary.
+    Args:
+       immutable_multidict (ImmutableMultiDict): The ImmutableMultiDict to convert.
+    Returns:
+        dict: The converted dictionary.
+    """
+    result = {}
+    for key, value in immutable_multidict.items():
+        if len(value) == 1:
+            result[key] = value[0]
+        else:
+            result[key] = value
+    return result
 
 @app.route("/")
 @app.route("/index.html")
 def index():
     return render_template("index.html", students_points = camping.get_by_scores(3))
+
+@app.route("/r/", methods=('GET', 'POST'))
+def r():
+    if request.method == 'POST':
+        student_j = convert_immutable_multidict_to_dict(request.form)    
+        camping.add_studant(student_j)
+        return redirect(url_for('register'))
+    return render_template("register.html")
 
 @app.route("/register")
 @app.route("/register/")
