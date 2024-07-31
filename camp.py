@@ -1,5 +1,6 @@
 import json
 import pickle
+import datetime
 from enum import Enum
 from uuid import uuid4, UUID
 from dataclasses import dataclass
@@ -165,8 +166,8 @@ class Camp:
     def add_studant(self, data):
         studant = Studant.from_json(data)
         self.studants[studant.get_id()] = studant
-        self.save()
         self.new += 1
+        self.save()
 
     def get_all_from_classe(self, classe: Classes) -> list[dict[str, str | int]]:
         s_c = []
@@ -229,6 +230,10 @@ class Camp:
         """
         Saves the students to the file.
         """
+        date = datetime.datetime.now().strftime("%d.%m.%Y")
+        with open(f"engine/{date}.new", "wb") as file:
+            pickle.dump(self.new, file)
+        
         with open("engine/database.camp", "wb") as file:
             pickle.dump(self.studants, file)
         
@@ -262,4 +267,10 @@ class Camp:
                 camp.studants = pickle.load(file)
         except FileNotFoundError:
             pass
+        try:
+            date = datetime.datetime.now().strftime("%d.%m.%Y")
+            with open(f"engine/{date}.new", "rb") as file:
+                camp.new = pickle.load(file)
+        except FileNotFoundError:
+            camp.new = 0
         return camp
