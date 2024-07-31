@@ -23,4 +23,4 @@ def register():
 def studants():
     return render_template("studants.html")
 
-app.run()
+app.run("0.0.0.0", 5133)
