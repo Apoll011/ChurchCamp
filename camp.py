@@ -176,6 +176,12 @@ class Camp:
         # Return the top 30 students
         return [student.json() for student in sorted_students[:number]]
 
+    def get_all(self):
+        """
+        Retrieves all students from the camp.
+        """
+        return [studant.json() for studant in self.studants.values()]
+
     def get(self, id):
         """
         Retrieves a student by their ID.
@@ -195,7 +201,7 @@ class Camp:
         studant = self.get(id)
         if studant:
             studant.add_point(**points_data)
-
+    
     def search_by_name(self, name) -> list[str]:
         """
         Searches for students by their name.
@@ -206,24 +212,3 @@ class Camp:
             if name.lower() in studant.get_name().lower():
                 list.append(studant.get_id())    
         return list 
-
-camp = Camp()
-
-camp.add_studant({"name": "Tiago Bernardo", "age": "16"})
-camp.add_studant({"name": "Eber Rodrigues", "age": "16"})
-camp.add_studant({"name": "Zayen", "age": "7"})
-camp.add_studant({"name": "Roger", "age": "10"})
-
-tiago = camp.search_by_name("Tiago")[0]
-
-camp.add_point(tiago, {"book": True, "presence": True})
-
-tiago = camp.search_by_name("Eber")[0]
-
-camp.add_point(tiago, {"book": True, "presence": True})
-
-tiago = camp.search_by_name("Zayen")[0]
-
-camp.add_point(tiago, {"book": False, "presence": True})
-
-print(camp.get_by_scores(2))

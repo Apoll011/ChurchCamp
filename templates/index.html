@@ -1,14 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Index{% endblock %}
 {% block body %}
+<style>
+	td {
+		cursor: pointer;
+	}
+</style>
 <div class="graphs">
 	<div class="col_3">
 		<div class="col-md-3 widget widget1">
 			<div class="r3_counter_box">
-				<i class="pull-left fa fa-thumbs-up icon-rounded"></i>
+				<i class="pull-left fa fa-users icon-rounded"></i>
 				<div class="stats">
-					<h5><strong>45%</strong></h5>
-					<span>New Orders</span>
+					<h5><strong>135</strong></h5>
+					<span>Numero Total de Crianças</span>
 				</div>
 			</div>
 		</div>
@@ -16,8 +21,8 @@
 			<div class="r3_counter_box">
 				<i class="pull-left fa fa-users user1 icon-rounded"></i>
 				<div class="stats">
-					<h5><strong>1019</strong></h5>
-					<span>New Visitors</span>
+					<h5><strong>15</strong></h5>
+					<span>Novas Crianças Hoje</span>
 				</div>
 			</div>
 		</div>
@@ -25,17 +30,17 @@
 			<div class="r3_counter_box">
 				<i class="pull-left fa fa-comment user2 icon-rounded"></i>
 				<div class="stats">
-					<h5><strong>1012</strong></h5>
-					<span>New Users</span>
+					<h5><strong>13-15 (38)</strong></h5>
+					<span>Classes com mais Crianças</span>
 				</div>
 			</div>
 		</div>
 		<div class="col-md-3 widget">
 			<div class="r3_counter_box">
-				<i class="pull-left fa fa-dollar dollar1 icon-rounded"></i>
+				<i class="pull-left fa fa-thumbs-up dollar1 icon-rounded"></i>
 				<div class="stats">
-					<h5><strong>$450</strong></h5>
-					<span>Profit Today</span>
+					<h5><strong>69%</strong></h5>
+					<span>Total de Engajamento</span>
 				</div>
 			</div>
 		</div>
@@ -216,71 +221,26 @@
 	</div>
 	<div class="content_bottom">
 		<div class="col-md-12 span_3">
+			<h1>Crianças com mais Pontos</h1>
 			<div class="bs-example1" data-example-id="contextual-table">
 				<table class="table">
 					<thead>
 						<tr>
-							<th>#</th>
-							<th>Column heading</th>
-							<th>Column heading</th>
-							<th>Column heading</th>
+							<th>ID</th>
+							<th>Nome</th>
+							<th>Idade</th>
+							<th>Pontos</th>
 						</tr>
 					</thead>
 					<tbody>
-						<tr class="active">
-							<th scope="row">1</th>
-							<td>Column content</td>
-							<td>Column content</td>
-							<td>Column content</td>
+						{% for student in students_points %}
+						<tr onclick="window.location='/studant/{{student['id']}}';">
+							<td>{{student["id"]}}</td>
+							<td>{{student["name"]}}</td>
+							<td>{{student["age"]}}</td>
+							<td>{{student["points"]}}</td>
 						</tr>
-						<tr>
-							<th scope="row">2</th>
-							<td>Column content</td>
-							<td>Column content</td>
-							<td>Column content</td>
-						</tr>
-						<tr class="success">
-							<th scope="row">3</th>
-							<td>Column content</td>
-							<td>Column content</td>
-							<td>Column content</td>
-						</tr>
-						<tr>
-							<th scope="row">4</th>
-							<td>Column content</td>
-							<td>Column content</td>
-							<td>Column content</td>
-						</tr>
-						<tr class="info">
-							<th scope="row">5</th>
-							<td>Column content</td>
-							<td>Column content</td>
-							<td>Column content</td>
-						</tr>
-						<tr>
-							<th scope="row">6</th>
-							<td>Column content</td>
-							<td>Column content</td>
-							<td>Column content</td>
-						</tr>
-						<tr class="warning">
-							<th scope="row">7</th>
-							<td>Column content</td>
-							<td>Column content</td>
-							<td>Column content</td>
-						</tr>
-						<tr>
-							<th scope="row">8</th>
-							<td>Column content</td>
-							<td>Column content</td>
-							<td>Column content</td>
-						</tr>
-						<tr class="danger">
-							<th scope="row">9</th>
-							<td>Column content</td>
-							<td>Column content</td>
-							<td>Column content</td>
-						</tr>
+						{% endfor %}
 					</tbody>
 				</table>
 			</div>

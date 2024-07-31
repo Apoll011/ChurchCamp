@@ -1,9 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Tables{% endblock %}
+{% block title %}Lista dos Estudantes{% endblock %}
 {% block body %}
+<style>
+  td {
+    cursor: pointer;
+  }
+</style>
 <div class="col-md-12 graphs">
   <div class="xs">
-    <h3>Basic Tables</h3>
+    <h3>Estudantes ({{classe}})</h3>
     <div class="panel panel-info" data-widget="{&quot;draggable&quot;: &quot;false&quot;}" data-widget-static="">
       <div class="panel-body no-padding">
         <table class="table table-striped">
@@ -16,18 +21,14 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>1</td>
-              <td>Tiago Bernardo</td>
-              <td>16</td>
-              <td>250</td>
+            {% for student in students %}
+            <tr onclick="window.location='/studant/{{student['id']}}';">
+              <td>{{student["id"]}}</td>
+              <td>{{student["name"]}}</td>
+              <td>{{student["age"]}}</td>
+              <td>{{student["points"]}}</td>
             </tr>
-            <tr>
-              <td>2</td>
-              <td>Eber Rodrigues</td>
-              <td>16</td>
-              <td>240</td>
-            </tr>
+            {% endfor %}
           </tbody>
         </table>
       </div>

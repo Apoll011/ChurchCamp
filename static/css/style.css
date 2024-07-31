@@ -2129,9 +2129,9 @@ blockquote {
   padding: 1.5em 0;
   background: #fff;
   text-align: center;
-  position: fixed;
+
   bottom: 0;
-  width: 90%;
+  width: 100%;
 }
 
 .login {
