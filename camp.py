@@ -1,0 +1,229 @@
+from enum import Enum
+from uuid import uuid4, UUID
+from dataclasses import dataclass
+
+PRESENCE_POINT = 40
+BOOK_POINT = 30
+VERSICLE_POINT = 30
+
+class Classes(Enum):
+    C0_6 = (0, 1, 2, 3, 4, 5, 6)
+    C7_9 = (7, 8, 9)
+    C10_12 = (10, 11, 12)
+    C13_15 = (13, 14, 15, 16, 17, 18)
+
+    @staticmethod
+    def from_age(age):
+        for classe in Classes._member_map_:
+            c: Classes = Classes._member_map_[classe] # type: ignore
+            if age in c.value:
+                return c
+        return Classes.C13_15
+     
+    @staticmethod
+    def get_responsable(classe: 'Classes'):
+        match classe:
+            case Classes.C0_6:
+                return "Vera"
+            case Classes.C7_9:
+                return "Tina"
+            case Classes.C10_12:
+                return "Suzy"
+            case Classes.C13_15:
+                return "Celia"
+            case _:
+                return "Pr. Eudo"
+    
+    @staticmethod
+    def get_name(classe: 'Classes'):
+        match classe:
+            case Classes.C0_6:
+                return "0-6"
+            case Classes.C7_9:
+                return "7-9"
+            case Classes.C10_12:
+                return "10-12"
+            case Classes.C13_15:
+                return "13-15"
+
+class Studant:
+    """
+    Represents a student with their ID and name.
+    """
+    id: UUID
+    name: str
+    age: int
+    responsable_name: str
+    responsable_number: str
+    address: str
+    classe: Classes
+    points: int
+
+    def __init__(self, name: str, age: str, address: str, responsable_name: str, responsable_number: str) -> None:
+        self.id = uuid4()
+        self.name = name
+        self.age = int(age)
+        self.address = address
+        self.responsable_name = responsable_name
+        self.responsable_number = responsable_number
+        self.points = 0
+        self.classe = Classes.from_age(self.age)
+    
+    @staticmethod
+    def from_json(data):
+        data = {
+            "name": "",
+            "age": "0",
+            "address": "",
+            "responsable_name": "",
+            "responsable_number": ""
+        } | data
+
+        name = data["name"]
+        age = data["age"]
+        
+        if data["address"] == "":
+            address = "Mindelo"
+        else:
+            address = data["address"]
+
+        classe = Classes.from_age(int(age))
+        
+        if data["responsable_name"] == "":
+            responsable_name = Classes.get_responsable(classe)
+        else:
+            responsable_name = data["responsable_name"]
+        
+        if data["responsable_number"] == "":
+            responsable_number = "+238 000000000" #TODO: Change this to Church Number
+        else:
+            responsable_number = data["responsable_number"]
+        
+        return Studant(name, age, address, responsable_name, responsable_number)
+    
+    def add_point(self, presence = False, book = False, versicle = False):
+        if presence:
+            self.__increment_point(PRESENCE_POINT)
+
+            if book:
+                self.__increment_point(BOOK_POINT)
+            
+            if versicle:
+                self.__increment_point(VERSICLE_POINT)
+
+
+    def __increment_point(self, value):
+        self.points += value
+    
+    def is_from_class(self, classe: Classes):
+        return self.classe == classe
+
+    def json(self) -> dict[str, str | int]:
+        j = {
+            "id": self.get_id(),
+            "name": self.name,
+            "age": self.age,
+            "address": self.address,
+            "responsable": self.responsable_name,
+            "number": self.responsable_number,
+            "class": Classes.get_name(self.classe),
+            "points": self.points
+        }
+        return j
+
+    def get_id(self):
+        """
+        Retrieves the ID of the student.
+
+        Returns:
+            str: The ID of the student.
+        """
+        return str(self.id)
+    
+    def get_name(self):
+        """
+        Retrieves the name of the student.
+
+        Returns:
+            str: The name of the student.
+        """
+        return self.name
+
+class Camp:
+    studants: dict[str, Studant] = {}
+
+    def add_studant(self, data):
+        studant = Studant.from_json(data)
+        self.studants[studant.get_id()] = studant
+    
+    def get_all_from_classe(self, classe: Classes) -> list[dict[str, str | int]]:
+        s_c = []
+        for studant_id in self.studants:
+            studant = self.get(studant_id)
+            if studant:
+                if studant.is_from_class(classe):
+                    s_c.append(studant.json())
+        
+        return s_c
+
+    def get_by_scores(self, number = 30) -> list[dict[str, str | int]]:
+        """
+        Return a list of the top 30 best-scored students
+        """
+        # Sort the students by their points in descending order
+        sorted_students = sorted(self.studants.values(), key=lambda x: x.points, reverse=True)
+
+        # Return the top 30 students
+        return [student.json() for student in sorted_students[:number]]
+
+    def get(self, id):
+        """
+        Retrieves a student by their ID.
+
+        Args:
+            id: The ID of the student to retrieve.
+
+        Returns:
+            The student object if found, otherwise None.
+        """
+        try:
+            return self.studants[id]
+        except KeyError:
+            return None
+    
+    def add_point(self, id, points_data):
+        studant = self.get(id)
+        if studant:
+            studant.add_point(**points_data)
+
+    def search_by_name(self, name) -> list[str]:
+        """
+        Searches for students by their name.
+        """
+        # Use a list comprehension to filter the students
+        list = []
+        for studant in self.studants.values():
+            if name.lower() in studant.get_name().lower():
+                list.append(studant.get_id())    
+        return list 
+
+camp = Camp()
+
+camp.add_studant({"name": "Tiago Bernardo", "age": "16"})
+camp.add_studant({"name": "Eber Rodrigues", "age": "16"})
+camp.add_studant({"name": "Zayen", "age": "7"})
+camp.add_studant({"name": "Roger", "age": "10"})
+
+tiago = camp.search_by_name("Tiago")[0]
+
+camp.add_point(tiago, {"book": True, "presence": True})
+
+tiago = camp.search_by_name("Eber")[0]
+
+camp.add_point(tiago, {"book": True, "presence": True})
+
+tiago = camp.search_by_name("Zayen")[0]
+
+camp.add_point(tiago, {"book": False, "presence": True})
+
+print(camp.get_by_scores(2))
