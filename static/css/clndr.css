@@ -131,7 +131,7 @@
 
 .cal1 .clndr .clndr-table tr .day:hover {
   color: #FFF;
-  background: rgb(2, 199, 135);
+  background: rgb(2, 226, 255);
 }
 
 .cal1 .clndr .clndr-table tr .day.today.event {
