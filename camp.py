@@ -1,6 +1,6 @@
-from enum import Enum
 import json
 import pickle
+from enum import Enum
 from uuid import uuid4, UUID
 from dataclasses import dataclass
 
@@ -150,14 +150,23 @@ class Studant:
             str: The name of the student.
         """
         return self.name
+    
+    def get_class(self):
+        """
+        Retrieves the class of the student.
+        """
+        return self.classe
 
 class Camp:
     studants: dict[str, Studant] = {}
+    
+    new = 0
 
     def add_studant(self, data):
         studant = Studant.from_json(data)
         self.studants[studant.get_id()] = studant
         self.save()
+        self.new += 1
 
     def get_all_from_classe(self, classe: Classes) -> list[dict[str, str | int]]:
         s_c = []
@@ -229,6 +238,19 @@ class Camp:
                 f[id] = self.studants[id].json()
             json.dump(f, file, indent=4)
     
+    def bigger_class(self):
+        """
+        Returns class with most students.
+        """
+        bigger_class = {}
+        for studant in self.studants.values():
+            if studant.get_class() in bigger_class:
+                bigger_class[studant.get_class()] += 1
+            else:
+                bigger_class[studant.get_class()] = 1
+        bigger = max(bigger_class, key=bigger_class.get) # type: ignore
+        return Classes.get_name(bigger), bigger_class[bigger] 
+
     @staticmethod
     def reuse():
         """

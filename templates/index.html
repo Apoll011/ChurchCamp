@@ -12,7 +12,7 @@
 			<div class="r3_counter_box">
 				<i class="pull-left fa fa-users icon-rounded"></i>
 				<div class="stats">
-					<h5><strong>135</strong></h5>
+					<h5><strong>{{stats["total"]}}</strong></h5>
 					<span>Número Total de Crianças</span>
 				</div>
 			</div>
@@ -21,8 +21,8 @@
 			<div class="r3_counter_box">
 				<i class="pull-left fa fa-users user1 icon-rounded"></i>
 				<div class="stats">
-					<h5><strong>15</strong></h5>
-					<span>Novas Crianças</span>
+					<h5><strong>{{stats["new"]}}</strong></h5>
+					<span>Novas Crianças Hoje</span>
 				</div>
 			</div>
 		</div>
@@ -30,7 +30,7 @@
 			<div class="r3_counter_box">
 				<i class="pull-left fa fa-comment user2 icon-rounded"></i>
 				<div class="stats">
-					<h5><strong>13-15 (38)</strong></h5>
+					<h5><strong>{{stats["bigger"][0]}} ({{stats["bigger"][1]}})</strong></h5>
 					<span>Classes com mais Crianças</span>
 				</div>
 			</div>
@@ -39,7 +39,7 @@
 			<div class="r3_counter_box">
 				<i class="pull-left fa fa-thumbs-up dollar1 icon-rounded"></i>
 				<div class="stats">
-					<h5><strong>69%</strong></h5>
+					<h5><strong>{{stats["engaging"] * 100}}%</strong></h5>
 					<span>Total de Engajamento</span>
 				</div>
 			</div>
