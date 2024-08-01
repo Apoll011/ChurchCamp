@@ -404,7 +404,7 @@ class Camp:
         return sum(1 if self.studants[student].get_presence_today() else 0 for student in self.studants)
 
     def get_mean_point(self):
-        return sum(self.studants[student].len_points for student in self.studants) / len(self.studants)
+        return sum(self.studants[student].total_points for student in self.studants) / len(self.studants)
     
     def get_mean_age(self):
         return sum(self.studants[student].get_age() for student in self.studants)  / len(self.studants)
