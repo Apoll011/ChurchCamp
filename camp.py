@@ -196,6 +196,23 @@ class Camp:
         # Return the top 30 students
         return [student.json() for student in sorted_students[:number]]
 
+    def get_top_by_class(self, number=30) -> list[dict[str, str | int]]:
+        """
+        Returns the top N students from each class.
+
+        Args:
+            number (int): The number of students to return from each class.
+
+        Returns:
+            A dictionary where the keys are the class names and the values are lists of student dictionaries.
+        """
+        result = []
+        for classe in Classes:
+            students_in_class = [student for student in self.studants.values() if student.is_from_class(classe)]
+            sorted_students = sorted(students_in_class, key=lambda x: x.points, reverse=True)
+            result = result + [student.json() for student in sorted_students[:number]]
+        return result
+
     def get_all(self):
         """
         Retrieves all students from the camp.
