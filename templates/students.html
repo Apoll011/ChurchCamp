@@ -6,7 +6,7 @@
 		cursor: pointer;
 	}
 
-	tr:hover {
+	tr.ho:hover {
 		background-color: rgb(41, 37, 37) !important;
 	}
 
@@ -90,6 +90,10 @@
 		</div>
 		<div class="panel">
 			<div class="panel-body no-padding">
+				<div class="search_box">
+					<input type="text" id="search_input" placeholder="Search names"
+						style="float: right; border-radius: 20px; width: 30%; border-color: black; padding: 5px; border-width: 2px;">
+				</div>
 				<table class="table table-striped">
 					<thead>
 						<tr">
@@ -101,9 +105,9 @@
 					</thead>
 					<tbody>
 						{% for student in students %}
-						<tr onclick="window.location='/studant/{{student['id']}}';">
+						<tr class="ho" onclick="window.location='/studant/{{student['id']}}';">
 							<td>{{student["id"]}}</td>
-							<td>{{student["name"]}}</td>
+							<td class="name">{{student["name"]}}</td>
 							<td>{{student["age"]}}</td>
 							<td>{{student["points"]}}</td>
 						</tr>
@@ -140,5 +144,19 @@
 			}
 		}
 	}
+	var search_input = document.querySelector("#search_input");
+
+	search_input.addEventListener("keyup", function (e) {
+		var search_item = e.target.value.toLowerCase();
+		var span_items = document.querySelectorAll(".name");
+		span_items.forEach(function (item) {
+			if (item.textContent.toLowerCase().indexOf(search_item) != -1) {
+				item.closest("tr").style.display = "";
+			}
+			else {
+				item.closest("tr").style.display = "none";
+			}
+		})
+	})
 </script>
 {% endblock %}
