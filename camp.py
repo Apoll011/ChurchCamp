@@ -205,6 +205,17 @@ class Studant:
                 p[day] = points.value 
         return p
 
+    def get_presence(self):
+        """
+        Return if the student was here today
+        """
+        point_day = self.days_points
+        day = datetime.datetime.now().strftime("%d")
+        try:
+            return Point.PRESENCE in point_day[day]
+        except KeyError:
+            return False
+
 class Camp:
     studants: dict[str, Studant] = {}
     
@@ -285,6 +296,13 @@ class Camp:
                 list.append(studant.get_id())    
         return list 
     
+    def add_point(self, id, points: dict):
+        for point in points:
+            points[point] = True
+        student = self.get(id)
+        if student:
+            student.add_point(**points)
+    
     def save(self):
         """
         Saves the students to the file.
@@ -347,6 +365,7 @@ class Camp:
             "bigger": self.bigger_class(),
             "engaging": self.get_engaging(),
             "male_percentage": self.male_percentage(),
+            "male_number": self.total_male(),
             "new_from_yesturday": self.percentage_on_yesturday()
         }
         return stat
@@ -377,15 +396,14 @@ class Camp:
         else:
             return 0
 
-    def add_point(self, id, points: dict):
-        for point in points:
-            points[point] = True
-        student = self.get(id)
-        if student:
-            student.add_point(**points)
-    
     def male_percentage(self):
         if len(self.studants) > 0:
-            return sum(1 if studant.get_gender() == "male" else 0 for studant in self.studants.values()) / len(self.studants)
+            return self.total_male() / len(self.studants)
         else:
             return 0
+
+    def total_male(self):
+        return sum(1 if studant.get_gender() == "male" else 0 for studant in self.studants.values())
+    
+    def presence_today(self):
+        return sum(1 if student.get_presence() else 0 for student in self.studants)
