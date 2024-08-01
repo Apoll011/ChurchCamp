@@ -224,7 +224,7 @@
 				<table class="table">
 					<thead>
 						<tr>
-							<th>ID</th>
+							<th>Classe</th>
 							<th>Nome</th>
 							<th>Idade</th>
 							<th>Pontos</th>
@@ -233,7 +233,7 @@
 					<tbody>
 						{% for student in students_points %}
 						<tr class="student" onclick="window.location='/studant/{{student['id']}}';">
-							<td>{{student["id"]}}</td>
+							<td>{{student["class"]}}</td>
 							<td>{{student["name"]}}</td>
 							<td>{{student["age"]}}</td>
 							<td>{{student["points"]}}</td>
