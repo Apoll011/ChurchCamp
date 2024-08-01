@@ -91,7 +91,7 @@ class PointSystem:
         day = datetime.datetime.now().strftime("%d")
         if day not in self.points_by_day:
             return False
-        return Point.PRESENCE.value in self.points_by_day[day]["points_details"]
+        return Point.PRESENCE.name in self.points_by_day[day]["points_details"]
 
 class Studant(PointSystem):
     """
