@@ -1,4 +1,5 @@
 import os
+import datetime
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
@@ -28,6 +29,7 @@ class Report:
         # Define the header
         header = Paragraph("<b>Escola Bíblica de Férias</b>", styles['Title'])
         sub_header = Paragraph(f"Classe: {self.class_name}", styles['Heading2'])
+        date = Paragraph(f"Data: {datetime.datetime.now().strftime("%d/%m/%Y")}", styles['BodyText'])
         
         # Define the columns
         columns = self.get_collums()
@@ -64,7 +66,7 @@ class Report:
             tables.append(Table(chunk, colWidths=[table_width / len(columns)] * len(columns)))
         
         # Build the document
-        elements = [header, sub_header]
+        elements = [header, sub_header, date]
         for table in tables:
             table.setStyle(style)
             table.hAlign = 'LEFT'
