@@ -43,7 +43,7 @@
 			<div class="r3_counter_box">
 				<i class="pull-left fa fa-thumbs-up dollar1 icon-rounded"></i>
 				<div class="stats">
-					<h5><strong>{{stats["engaging"] * 100}}%</strong></h5>
+					<h5><strong>{{round(stats["engaging"] * 100)}}%</strong></h5>
 					<span>Total de Engajamento</span>
 				</div>
 			</div>
@@ -203,15 +203,16 @@
 			<div class="panel-body">
 				<ul class="list-unstyled">
 					<li>Percentagem de Garotos<div class="text-success pull-right">
-							{{stats["male_number"]}} ({{stats["male_percentage"]*100}}%)
+							{{stats["male_number"]}} ({{round(stats["male_percentage"]*100)}}%)
 						</div>
 					</li>
 					<li>Percentagem de Garotas<div class="text-success pull-right">{{stats["total"] -
-							stats["male_number"]}} ({% if (stats["total"] - stats["male_number"]) == 0 %}0{% else %}{{(1
-							- stats["male_percentage"])*100}}{% endif %}%)</div>
+							stats["male_number"]}} ({% if (stats["total"] - stats["male_number"]) == 0 %}0{% else
+							%}{{round((1
+							- stats["male_percentage"])*100)}}{% endif %}%)</div>
 					</li>
 					<li>Percentagem de novos Estudantes em relação A Ontem<div class="text-success pull-right">
-							{{stats["new_from_yesturday"]*100}}%</div>
+							{{round(stats["new_from_yesturday"]*100)}}%</div>
 					</li>
 					<li>Crianças que vieram Hoje<div class="text-success pull-right">
 							{{stats["today"]}}</div>

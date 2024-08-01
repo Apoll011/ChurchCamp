@@ -3,8 +3,21 @@
 {% block title %}Estudante {{student["name"]}}{% endblock %}
 
 {% block body %}
+<style>
+    .header h1,
+    .header .pontuation {
+        display: inline-block;
+        align-items: center;
+        margin: 20px;
+    }
+</style>
 <div class="graphs">
-    <h1>{{student["name"]}}</h1>
+    <div class="header">
+        <h1>{{student["name"]}}</h1>
+        <button type="button" class="btn btn-primary btn-lg pontuation" data-toggle="modal" data-target="#myModal">
+            Pontuar
+        </button>
+    </div>
     <p><b>Id</b>: {{student["id"]}}</p>
     <p><b>Gênero</b>: {{student["sex"]}}</p>
     <p><b>Idade</b>: {{student["age"]}}</p>
@@ -13,10 +26,36 @@
     <p><b>Número de Responsavel</b>: {{student["number"]}}</p>
     <p><b>Morada</b>: {{student["address"]}}</p>
     <p><b>Pontos</b>: {{student["points"]}}</p>
-    {{student["days_points"]}}
-    <button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#myModal">
-        Add Day
-    </button>
+
+    <div class="panel">
+        <div class="panel-body no-padding">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Dia</th>
+                        <th>Ponto</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for points in student["days_points"] %}
+                    {% for detail in student["days_points"][points]["points_details"] %}
+                    <tr>
+                        <td>{{points}}</td>
+                        <td>{{detail}}</td>
+                        <td>{{student["days_points"][points]["points_details"][detail]}}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="info">
+                        <td>{{points}}</td>
+                        <td>TOTAL</td>
+                        <td>{{student["days_points"][points]["points"]}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 
@@ -31,15 +70,20 @@
             <div class="modal-body">
                 <h2>Os Pontos: </h2>
                 <form action="/studant/{{student['id']}}/point/" method="post">
-                    <div class="checkbox-inline1"><label><input type="checkbox" checked name="presence">Presença</label>
+                    <div class="checkbox-inline1"><label><input type="checkbox" {% if "PRESENCE" in points_of_day %}
+                                checked disabled {% else %} checked {% endif %} name="presence">Presença</label>
                     </div>
-                    <div class="checkbox-inline1"><label><input type="checkbox" name="book">Caderneta</label></div>
-                    <div class="checkbox-inline1"><label><input type="checkbox" name="versicle">Memorização de
+                    <div class="checkbox-inline1"><label><input type="checkbox" {% if "BOOK" in points_of_day %}checked
+                                disabled{% endif %} name="book">Caderneta</label></div>
+                    <div class="checkbox-inline1"><label><input type="checkbox" {% if "VERSICLE" in points_of_day
+                                %}checked disabled{% endif %} name="versicle">Memorização de
                             Versiculo</label></div>
-                    <div class="checkbox-inline1"><label><input type="checkbox"
-                                name="participation">Participação</label></div>
-                    <div class="checkbox-inline1"><label><input type="checkbox" name="guest">Visitante</label></div>
-                    <div class="checkbox-inline1"><label><input type="checkbox" name="game">Jogos</label></div>
+                    <div class="checkbox-inline1"><label><input type="checkbox" {% if "PARTICIPATION" in points_of_day
+                                %}checked disabled{% endif %} name="participation">Participação</label></div>
+                    <div class="checkbox-inline1"><label><input type="checkbox" {% if "GUEST" in points_of_day %}checked
+                                disabled{% endif %} name="guest">Visitante</label></div>
+                    <div class="checkbox-inline1"><label><input type="checkbox" {% if "GAME" in points_of_day %}checked
+                                disabled{% endif %} name="game">Jogos</label></div>
                     <button type="submit" style="display: none;" class="submit"></button>
                 </form>
             </div>

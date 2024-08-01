@@ -57,28 +57,27 @@ class PointSystem:
     def __init__(self):
         self.points_by_day = {}
         self.total_points = 0
+        self.len_points = 0
 
     def add_points(self, data: dict):
-        points = 0
-        for point_name, is_active in data.items():
-            if point_name.upper() not in Point.__members__:
-                raise ValueError(f"Invalid point name: {point_name}")
-            if is_active:
-                points += Point[point_name.upper()].value
         day = datetime.datetime.now().strftime("%d")
 
         if day not in self.points_by_day:
             self.points_by_day[day] = {"points": 0, "points_details": {}}
             
         for point_name, is_active in data.items():
+            if point_name.upper() not in Point.__members__:
+                raise ValueError(f"Invalid point name: {point_name}")
             if is_active and point_name.upper() in self.points_by_day[day]["points_details"]:
                 print(f"Point {point_name} has already been registered for today.")
                 continue
             if is_active:
                 self.total_points += Point[point_name.upper()].value
+                self.len_points += 1
                 self.points_by_day[day]["points"] += Point[point_name.upper()].value
                 self.points_by_day[day]["points_details"][point_name.upper()] = Point[point_name.upper()].value
-            
+        
+        print(self.points_by_day)
     def get_points_by_day(self):
         return self.points_by_day
 
@@ -154,7 +153,7 @@ class Studant(PointSystem):
     def is_from_class(self, classe: Classes):
         return self.classe == classe
 
-    def json(self) -> dict[str, str | int]:
+    def json(self):
         j = {
             "id": self.get_id(),
             "name": self.name,
@@ -165,7 +164,7 @@ class Studant(PointSystem):
             "class": Classes.get_name(self.classe),
             "points": self.total_points,
             "sex": self.sex,
-            "days_points": {} #FIXME
+            "days_points": self.points_by_day
         }
         return j
 
@@ -372,7 +371,7 @@ class Camp:
         """
         real_point = 0
         for studant in self.studants:
-            real_point += 5 #FIXME
+            real_point += self.studants[studant].len_points
         if len(self.studants) > 0:
             return real_point / (len(self.studants) * len(Point))
         else:

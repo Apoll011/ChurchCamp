@@ -1,4 +1,5 @@
 import camp
+import datetime
 from flask import Flask, render_template, request, redirect, url_for
 
 camping = camp.Camp.reuse()
@@ -21,10 +22,13 @@ def convert_immutable_multidict_to_dict(immutable_multidict):
             result[key] = value
     return result
 
+def round(num):
+    return f"{num:.1f}"
+
 @app.route("/")
 @app.route("/index.html")
 def index():
-    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat()) # Get a flexible Value
+    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat(), round = round) # Get a flexible Value
 
 @app.route("/r/", methods=('GET', 'POST'))
 def r():
@@ -54,8 +58,16 @@ def studants_by_class(classe):
 @app.route("/studant/<id>/")
 def studant(id):
     studant = camping.get(id)
+
     if studant:
-        return render_template("student.html", student = studant.json())
+        points_of_day = []
+        json =  studant.json()
+        day = datetime.datetime.now().strftime("%d")
+        try:
+            points_of_day = json["days_points"][day]["points_details"].keys()
+        except:
+            pass
+        return render_template("student.html", student = json, points_of_day = points_of_day)
     else:
         return "Not Found"
 
