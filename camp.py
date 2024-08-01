@@ -53,7 +53,48 @@ class Point(Enum):
     GUEST = 10
     GAME = 15
 
-class Studant:
+class PointSystem:
+    def __init__(self):
+        self.points_by_day = {}
+        self.total_points = 0
+
+    def add_points(self, data: dict):
+        points = 0
+        for point_name, is_active in data.items():
+            if point_name.upper() not in Point.__members__:
+                raise ValueError(f"Invalid point name: {point_name}")
+            if is_active:
+                points += Point[point_name.upper()].value
+        day = datetime.datetime.now().strftime("%d")
+
+        if day not in self.points_by_day:
+            self.points_by_day[day] = {"points": 0, "points_details": {}}
+            
+        for point_name, is_active in data.items():
+            if is_active and point_name.upper() in self.points_by_day[day]["points_details"]:
+                print(f"Point {point_name} has already been registered for today.")
+                continue
+            if is_active:
+                self.total_points += Point[point_name.upper()].value
+                self.points_by_day[day]["points"] += Point[point_name.upper()].value
+                self.points_by_day[day]["points_details"][point_name.upper()] = Point[point_name.upper()].value
+            
+    def get_points_by_day(self):
+        return self.points_by_day
+
+    def get_total_points(self):
+        return self.total_points
+
+    def get_presence_today(self):
+        """
+        Return if the student was here today
+        """
+        day = datetime.datetime.now().strftime("%d")
+        if day not in self.points_by_day:
+            return False
+        return Point.PRESENCE.value in self.points_by_day[day]["points_details"]
+
+class Studant(PointSystem):
     """
     Represents a student with their ID and name.
     """
@@ -64,10 +105,8 @@ class Studant:
     responsable_number: str
     address: str
     classe: Classes
-    points: int
     sex: str
-    days_points: dict[str, list[Point]] = {}
-
+    
     def __init__(self, name: str, age: str, address: str, responsable_name: str, responsable_number: str, sex: str) -> None:
         self.id = uuid4()
         self.name = name
@@ -75,9 +114,9 @@ class Studant:
         self.address = address
         self.responsable_name = responsable_name
         self.responsable_number = responsable_number
-        self.points = 0
         self.classe = Classes.from_age(self.age)
         self.sex = sex
+        super().__init__()
 
     @staticmethod
     def from_json(data):
@@ -111,39 +150,7 @@ class Studant:
             responsable_number = data["responsable_number"]
         
         return Studant(name, age, address, responsable_name, responsable_number, data["sex"].lower())
-    
-    def add_point(self, presence = False, book = False, versicle = False, participation = False, guest = False, game = False):
-        if presence:
-            self.add_to_point_day(Point.PRESENCE)
 
-            if book:
-                self.add_to_point_day(Point.BOOK)
-            
-            if versicle:
-                self.add_to_point_day(Point.VERSICLE)
-            
-            if participation:
-                self.add_to_point_day(Point.PARTICIPATION)
-
-            if guest:
-                self.add_to_point_day(Point.GUEST)
-            
-            if game:
-                self.add_to_point_day(Point.GAME)
-
-    def add_to_point_day(self, point: Point):
-        self.__increment_point(point.value)
-
-        day = datetime.datetime.now().strftime("%d")
-        try:
-            if not point in self.days_points[day]:
-                self.days_points[day].append(point)
-        except KeyError:
-            self.days_points[day] = [point]
-
-    def __increment_point(self, value):
-        self.points += value
-    
     def is_from_class(self, classe: Classes):
         return self.classe == classe
 
@@ -156,9 +163,9 @@ class Studant:
             "responsable": self.responsable_name,
             "number": self.responsable_number,
             "class": Classes.get_name(self.classe),
-            "points": self.points,
+            "points": self.total_points,
             "sex": self.sex,
-            "days_points": self.get_points()
+            "days_points": {} #FIXME
         }
         return j
 
@@ -189,33 +196,6 @@ class Studant:
     def get_gender(self):
         return self.sex
 
-    def len_points(self):
-        point_day = self.days_points
-        l = 0
-        for day in point_day:
-            point_list = point_day[day]
-            l += len(point_list)
-        return l
-    
-    def get_points(self):
-        point_day = self.days_points
-        p = {}
-        for day in point_day:
-            for points in point_day[day]:
-                p[day] = points.value 
-        return p
-
-    def get_presence(self):
-        """
-        Return if the student was here today
-        """
-        point_day = self.days_points
-        day = datetime.datetime.now().strftime("%d")
-        try:
-            return Point.PRESENCE in point_day[day]
-        except KeyError:
-            return False
-
 class Camp:
     studants: dict[str, Studant] = {}
     
@@ -242,7 +222,7 @@ class Camp:
         Return a list of the top 30 best-scored students
         """
         # Sort the students by their points in descending order
-        sorted_students = sorted(self.studants.values(), key=lambda x: x.points, reverse=True)
+        sorted_students = sorted(self.studants.values(), key=lambda x: x.total_points, reverse=True)
 
         # Return the top 30 students
         return [student.json() for student in sorted_students[:number]]
@@ -260,7 +240,7 @@ class Camp:
         result = []
         for classe in Classes:
             students_in_class = [student for student in self.studants.values() if student.is_from_class(classe)]
-            sorted_students = sorted(students_in_class, key=lambda x: x.points, reverse=True)
+            sorted_students = sorted(students_in_class, key=lambda x: x.total_points, reverse=True)
             result = result + [student.json() for student in sorted_students[:number]]
         return result
 
@@ -301,7 +281,8 @@ class Camp:
             points[point] = True
         student = self.get(id)
         if student:
-            student.add_point(**points)
+            student.add_points(points)
+        self.save()
     
     def save(self):
         """
@@ -366,7 +347,8 @@ class Camp:
             "engaging": self.get_engaging(),
             "male_percentage": self.male_percentage(),
             "male_number": self.total_male(),
-            "new_from_yesturday": self.percentage_on_yesturday()
+            "new_from_yesturday": self.percentage_on_yesturday(),
+            "today": self.presence_today()
         }
         return stat
     
@@ -390,7 +372,7 @@ class Camp:
         """
         real_point = 0
         for studant in self.studants:
-            real_point += self.studants[studant].len_points()
+            real_point += 5 #FIXME
         if len(self.studants) > 0:
             return real_point / (len(self.studants) * len(Point))
         else:
@@ -406,4 +388,4 @@ class Camp:
         return sum(1 if studant.get_gender() == "male" else 0 for studant in self.studants.values())
     
     def presence_today(self):
-        return sum(1 if self.studants[student].get_presence() else 0 for student in self.studants)
+        return sum(1 if self.studants[student].get_presence_today() else 0 for student in self.studants)
