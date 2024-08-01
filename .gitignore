@@ -4,3 +4,4 @@ lib/
 .DS_STORE
 pyvenv.cfg
 engine/
+__pycache__/

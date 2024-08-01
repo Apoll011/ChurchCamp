@@ -406,4 +406,4 @@ class Camp:
         return sum(1 if studant.get_gender() == "male" else 0 for studant in self.studants.values())
     
     def presence_today(self):
-        return sum(1 if student.get_presence() else 0 for student in self.studants)
+        return sum(1 if self.studants[student].get_presence() else 0 for student in self.studants)
