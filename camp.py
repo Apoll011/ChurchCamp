@@ -194,6 +194,9 @@ class Studant(PointSystem):
     def get_gender(self):
         return self.sex
 
+    def get_age(self):
+        return self.age
+
 class Camp:
     studants: dict[str, Studant] = {}
     
@@ -212,6 +215,16 @@ class Camp:
             if studant:
                 if studant.is_from_class(classe):
                     s_c.append(studant.json())
+        
+        return s_c
+    
+    def get_name_all_from_classe(self, classe: Classes) -> list[str]:
+        s_c = []
+        for studant_id in self.studants:
+            studant = self.get(studant_id)
+            if studant:
+                if studant.is_from_class(classe):
+                    s_c.append(studant.get_name())
         
         return s_c
 
@@ -346,7 +359,9 @@ class Camp:
             "male_percentage": self.male_percentage(),
             "male_number": self.total_male(),
             "new_from_yesturday": self.percentage_on_yesturday(),
-            "today": self.presence_today()
+            "today": self.presence_today(),
+            "point_mean": self.get_mean_point(),
+            "age_mean": self.get_mean_age()
         }
         return stat
     
@@ -387,3 +402,9 @@ class Camp:
     
     def presence_today(self):
         return sum(1 if self.studants[student].get_presence_today() else 0 for student in self.studants)
+
+    def get_mean_point(self):
+        return sum(self.studants[student].len_points for student in self.studants) / len(self.studants)
+    
+    def get_mean_age(self):
+        return sum(self.studants[student].get_age() for student in self.studants)  / len(self.studants)
