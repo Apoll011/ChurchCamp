@@ -59,4 +59,12 @@ def studant(id):
     else:
         return "Not Found"
 
+@app.route("/studant/<id>/point/", methods=('GET', 'POST'))
+def studant_point(id):
+    if request.method == 'POST':
+        student_j = convert_immutable_multidict_to_dict(request.form) 
+        camping.add_point(id, student_j)
+        return redirect(url_for('studant', id=id))
+    return render_template("student.html", student = studant.json())
+
 app.run("0.0.0.0", 5133)

@@ -112,7 +112,7 @@ class Studant:
         
         return Studant(name, age, address, responsable_name, responsable_number, data["sex"].lower())
     
-    def add_point(self, presence = False, book = False, versicle = False, guest = False, game = False):
+    def add_point(self, presence = False, book = False, versicle = False, participation = False, guest = False, game = False):
         if presence:
             self.add_to_point_day(Point.PRESENCE)
 
@@ -122,6 +122,9 @@ class Studant:
             if versicle:
                 self.add_to_point_day(Point.VERSICLE)
             
+            if participation:
+                self.add_to_point_day(Point.PARTICIPATION)
+
             if guest:
                 self.add_to_point_day(Point.GUEST)
             
@@ -132,10 +135,11 @@ class Studant:
         self.__increment_point(point.value)
 
         day = datetime.datetime.now().strftime("%d")
-        if self.days_points[day] == None:
+        try:
+            if not point in self.days_points[day]:
+                self.days_points[day].append(point)
+        except KeyError:
             self.days_points[day] = [point]
-        else:
-            self.days_points[day].append(point)
 
     def __increment_point(self, value):
         self.points += value
@@ -153,7 +157,8 @@ class Studant:
             "number": self.responsable_number,
             "class": Classes.get_name(self.classe),
             "points": self.points,
-            "sex": self.sex
+            "sex": self.sex,
+            "days_points": self.days_points
         }
         return j
 
@@ -261,11 +266,6 @@ class Camp:
         except KeyError:
             return None
     
-    def add_point(self, id, points_data):
-        studant = self.get(id)
-        if studant:
-            studant.add_point(**points_data)
-    
     def search_by_name(self, name) -> list[str]:
         """
         Searches for students by their name.
@@ -348,15 +348,12 @@ class Camp:
 
         try:
             date = datetime.datetime.now()
-            day = date.day - 1
-            month = date.month
-            year = date.year
-            file_name = f"{day}.{month}.{year}"
+            yesterday = date - datetime.timedelta(days=1)
+            file_name = yesterday.strftime("%d.%m.%Y")
             with open(f"engine/{file_name}.new", "rb") as file:
                 yesturday_new = pickle.load(file)
         except FileNotFoundError:
             pass
-
         return self.new / yesturday_new
     
     def get_engaging(self):
@@ -367,5 +364,12 @@ class Camp:
         real_point = 0
         for studant in self.studants:
             real_point += self.studants[studant].len_points()
-        
         return real_point / (len(self.studants) * len(Point))
+
+    def add_point(self, id, points: dict):
+        for point in points:
+            points[point] = True
+        student = self.get(id)
+        if student:
+            student.add_point(**points)
+        

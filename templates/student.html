@@ -5,13 +5,48 @@
 {% block body %}
 <div class="graphs">
     <h1>{{student["name"]}}</h1>
-    <p>Id: {{student["id"]}}</p>
-    <p>Gênero: {{student["sex"]}}</p>
-    <p>Idade: {{student["age"]}}</p>
-    <p>Classe: {{student["class"]}}</p>
-    <p>Responsável: {{student["responsable"]}}</p>
-    <p>Número de Responcavel: {{student["number"]}}</p>
-    <p>Morada: {{student["address"]}}</p>
-    <p>Pontos: {{student["points"]}}</p>
+    <p><b>Id</b>: {{student["id"]}}</p>
+    <p><b>Gênero</b>: {{student["sex"]}}</p>
+    <p><b>Idade</b>: {{student["age"]}}</p>
+    <p><b>Classe</b>: {{student["class"]}}</p>
+    <p><b>Responsável</b>: {{student["responsable"]}}</p>
+    <p><b>Número de Responsavel</b>: {{student["number"]}}</p>
+    <p><b>Morada</b>: {{student["address"]}}</p>
+    <p><b>Pontos</b>: {{student["points"]}}</p>
+    <button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#myModal">
+        Add Day
+    </button>
+</div>
+
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true"
+    style="display: none;">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <h2 class="modal-title">Salve os comportamentos de {{student["name"]}}</h2>
+            </div>
+            <div class="modal-body">
+                <h2>Os Pontos: </h2>
+                <form action="/studant/{{student['id']}}/point/" method="post">
+                    <div class="checkbox-inline1"><label><input type="checkbox" checked name="presence">Presença</label>
+                    </div>
+                    <div class="checkbox-inline1"><label><input type="checkbox" name="book">Caderneta</label></div>
+                    <div class="checkbox-inline1"><label><input type="checkbox" name="versicle">Memorização de
+                            Versiculo</label></div>
+                    <div class="checkbox-inline1"><label><input type="checkbox"
+                                name="participation">Participação</label></div>
+                    <div class="checkbox-inline1"><label><input type="checkbox" name="guest">Visitante</label></div>
+                    <div class="checkbox-inline1"><label><input type="checkbox" name="game">Jogos</label></div>
+                    <button type="submit" style="display: none;" class="submit"></button>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="$('.submit').click()">Save changes</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
 </div>
 {% endblock %}
