@@ -75,8 +75,7 @@ class PointSystem:
                 self.len_points += 1
                 self.points_by_day[day]["points"] += Point[point_name.upper()].value
                 self.points_by_day[day]["points_details"][point_name.upper()] = Point[point_name.upper()].value
-        
-        print(self.points_by_day)
+
     def get_points_by_day(self):
         return self.points_by_day
 
