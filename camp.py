@@ -158,7 +158,7 @@ class Studant:
             "class": Classes.get_name(self.classe),
             "points": self.points,
             "sex": self.sex,
-            "days_points": self.days_points
+            "days_points": self.get_points()
         }
         return j
 
@@ -196,6 +196,14 @@ class Studant:
             point_list = point_day[day]
             l += len(point_list)
         return l
+    
+    def get_points(self):
+        point_day = self.days_points
+        p = {}
+        for day in point_day:
+            for points in point_day[day]:
+                p[day] = points.value 
+        return p
 
 class Camp:
     studants: dict[str, Studant] = {}
@@ -338,7 +346,7 @@ class Camp:
             "new": self.new,
             "bigger": self.bigger_class(),
             "engaging": self.get_engaging(),
-            "male_percentage": sum(1 if studant.get_gender() == "male" else 0 for studant in self.studants.values()) / len(self.studants),
+            "male_percentage": self.male_percentage(),
             "new_from_yesturday": self.percentage_on_yesturday()
         }
         return stat
@@ -364,7 +372,10 @@ class Camp:
         real_point = 0
         for studant in self.studants:
             real_point += self.studants[studant].len_points()
-        return real_point / (len(self.studants) * len(Point))
+        if len(self.studants) > 0:
+            return real_point / (len(self.studants) * len(Point))
+        else:
+            return 0
 
     def add_point(self, id, points: dict):
         for point in points:
@@ -372,4 +383,9 @@ class Camp:
         student = self.get(id)
         if student:
             student.add_point(**points)
-        
+    
+    def male_percentage(self):
+        if len(self.studants) > 0:
+            return sum(1 if studant.get_gender() == "male" else 0 for studant in self.studants.values()) / len(self.studants)
+        else:
+            return 0
