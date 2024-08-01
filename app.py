@@ -87,7 +87,7 @@ def studant(id):
             points_of_day = json["days_points"][day]["points_details"].keys()
         except:
             pass
-        return render_template("student.html", student = json, points_of_day = points_of_day)
+        return render_template("student.html", student = json, points_of_day = points_of_day, day = day)
     else:
         return "Not Found"
 

@@ -68,7 +68,7 @@
                 <h2 class="modal-title">Salve os comportamentos de {{student["name"]}}</h2>
             </div>
             <div class="modal-body">
-                <h2>Os Pontos: </h2>
+                <h2>Os Pontos do Dia ({{day}}): </h2>
                 <form action="/studant/{{student['id']}}/point/" method="post">
                     <div class="checkbox-inline1"><label><input type="checkbox" {% if "PRESENCE" in points_of_day %}
                                 checked disabled {% else %} checked {% endif %} name="presence">Presença</label>
