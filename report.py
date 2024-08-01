@@ -1,3 +1,4 @@
+import os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
@@ -14,7 +15,7 @@ class Report:
     def __init__(self, names, class_name: str) -> None:
         self.names = names
         self.class_name = class_name
-        self.filename = f"classe{class_name.replace("-", "_")}.pdf"
+        self.filename = f"reports/classe{class_name.replace("-", "_")}.pdf"
 
     def get_collums(self):
         return ["Nome"] + self.pontos
@@ -32,7 +33,7 @@ class Report:
         columns = self.get_collums()
         
         # Create data with headers
-        data = [columns] + [[name, "", "", "", "", "", ""] for name in names]
+        data = [columns] + [[self.extract_first_last_name(name), "", "", "", "", "", ""] for name in self.names]
 
         # Create the table
         table_width = width - 50  # subtract 100 for the margin
@@ -77,8 +78,38 @@ class Report:
         
         doc.build(elements) # type: ignore
 
-    def generate(self):
+    def generate_report(self):
         self.create()
         self.print()
 
-    def print(self):...
+    def print(self):
+        """
+        Prints a PDF file using the default printer.
+
+        Args:
+            file_path (str): The path to the PDF file.
+        """
+        file_path = f"./{self.filename}"
+        if not file_path.endswith('.pdf'):
+            print("Error: File is not a PDF.")
+            return
+
+        if not os.path.exists(file_path):
+            print("Error: File does not exist.")
+            return
+
+        os.system(f'open -a Preview "{file_path}"')
+        os.system(f'lpr "{file_path}"')
+
+
+    def extract_first_last_name(self, full_name: str) -> str:
+        """
+        Extract the first and last name from a full name.
+
+        If the full name only contains a first name, return the first name.
+        """
+        names = full_name.split()
+        if len(names) == 1:
+            return names[0]
+        else:
+            return f"{names[0]} {names[-1]}"
