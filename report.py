@@ -1,62 +1,84 @@
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, PageBreak
 
-def create_vbs_pdf(names, class_name, filename="vbs_table.pdf"):
-    # Define the document
-    doc = SimpleDocTemplate(filename, pagesize=A4)
-    width, height = A4
-    styles = getSampleStyleSheet()
-    
-    # Define the header
-    header = Paragraph("<b>Escola Bíblica de Férias</b>", styles['Title'])
-    sub_header = Paragraph(f"Classe: {class_name}", styles['Title'])
-    
-    # Define the columns
-    columns = ["Nome", "Presença", "Livro", "Participação", "Visitante", "Jogo", "Versículo"]
-    
-    # Create data with headers
-    data = [columns] + [[name, "", "", "", "", "", ""] for name in names]
+class Report:
+    filename: str
+    names: list[str] 
+    class_name: str
 
-    # Create the table
-    table = Table(data, colWidths=[width / len(columns)] * len(columns))
+    pontos = ["Presença", "Livro", "Participação", "Visitante", "Jogo", "Versículo"]
 
-    # Add style to the table
-    style = TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-    ])
-    table.setStyle(style)
+    def __init__(self, names, class_name: str) -> None:
+        self.names = names
+        self.class_name = class_name
+        self.filename = f"classe{class_name.replace("-", "_")}.pdf"
 
-    # Calculate the maximum number of rows per page
-    max_rows_per_page = int((height - 2 * inch) / (table._argW[0])) # type: ignore
+    def get_collums(self):
+        return ["Nome"] + self.pontos
 
-    # Split data into multiple tables if necessary
-    tables = []
-    for i in range(0, len(data), max_rows_per_page):
-        chunk = data[i:i + max_rows_per_page]
-        tables.append(Table(chunk, colWidths=[width / len(columns)] * len(columns)))
-    
-    # Build the document
-    elements = [header, sub_header]
-    for table in tables:
+    def create(self):
+        doc = SimpleDocTemplate(self.filename, pagesize=A4, leftMargin=0, rightMargin=0, topMargin=0, bottomMargin=0)
+        width, height = A4
+        styles = getSampleStyleSheet()
+        
+        # Define the header
+        header = Paragraph("<b>Escola Bíblica de Férias</b>", styles['Title'])
+        sub_header = Paragraph(f"Classe: {self.class_name}", styles['Heading2'])
+        
+        # Define the columns
+        columns = self.get_collums()
+        
+        # Create data with headers
+        data = [columns] + [[name, "", "", "", "", "", ""] for name in names]
+
+        # Create the table
+        table_width = width - 50  # subtract 100 for the margin
+        table = Table(data, colWidths=[table_width / len(columns)] * len(columns))
+
+        # Add style to the table
+        style = TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ])
         table.setStyle(style)
-        elements.append(table)
-        elements.append(PageBreak()) # type: ignore
-    
-    # Remove the last PageBreak
-    if elements and elements[-1].__class__.__name__ == 'PageBreak':
-        elements.pop()
-    
-    doc.build(elements) # type: ignore
 
-# Example usage
-names = ["Alice", "Bob", "Charlie", "David", "Eve"]
-class_name = "Infantil"
-create_vbs_pdf(names, class_name)
+        # Set the table's horizontal and vertical alignment
+        table.hAlign = 'LEFT'
+        table.vAlign = 'TOP'
+
+        # Calculate the maximum number of rows per page
+        max_rows_per_page = int((height - 2 * inch) / (table._argW[0])) # type: ignore
+
+        # Split data into multiple tables if necessary
+        tables = []
+        for i in range(0, len(data), max_rows_per_page):
+            chunk = data[i:i + max_rows_per_page]
+            tables.append(Table(chunk, colWidths=[table_width / len(columns)] * len(columns)))
+        
+        # Build the document
+        elements = [header, sub_header]
+        for table in tables:
+            table.setStyle(style)
+            table.hAlign = 'LEFT'
+            table.vAlign = 'TOP'
+            elements.append(table)
+            elements.append(PageBreak()) # type: ignore
+        
+        # Remove the last PageBreak
+        if elements and elements[-1].__class__.__name__ == 'PageBreak':
+            elements.pop()
+        
+        doc.build(elements) # type: ignore
+
+    def generate(self):
+        self.create()
+        self.print()
+
+    def print(self):...
