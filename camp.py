@@ -3,7 +3,6 @@ import pickle
 import datetime
 from enum import Enum
 from uuid import uuid4, UUID
-from dataclasses import dataclass
 
 class Classes(Enum):
     C0_6 = (0, 1, 2, 3, 4, 5, 6)
