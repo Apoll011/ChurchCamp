@@ -61,8 +61,9 @@ class Studant:
     address: str
     classe: Classes
     points: int
+    sex: str
 
-    def __init__(self, name: str, age: str, address: str, responsable_name: str, responsable_number: str) -> None:
+    def __init__(self, name: str, age: str, address: str, responsable_name: str, responsable_number: str, sex: str) -> None:
         self.id = uuid4()
         self.name = name
         self.age = int(age)
@@ -71,7 +72,8 @@ class Studant:
         self.responsable_number = responsable_number
         self.points = 0
         self.classe = Classes.from_age(self.age)
-    
+        self.sex = sex
+
     @staticmethod
     def from_json(data):
         data = {
@@ -79,7 +81,8 @@ class Studant:
             "age": "0",
             "address": "",
             "responsable": "",
-            "responsable_number": ""
+            "responsable_number": "",
+            "sex": "male"
         } | data
 
         name = data["name"]
@@ -102,7 +105,7 @@ class Studant:
         else:
             responsable_number = data["responsable_number"]
         
-        return Studant(name, age, address, responsable_name, responsable_number)
+        return Studant(name, age, address, responsable_name, responsable_number, data["sex"].lower())
     
     def add_point(self, presence = False, book = False, versicle = False):
         if presence:
@@ -130,7 +133,8 @@ class Studant:
             "responsable": self.responsable_name,
             "number": self.responsable_number,
             "class": Classes.get_name(self.classe),
-            "points": self.points
+            "points": self.points,
+            "sex": self.sex
         }
         return j
 
@@ -157,6 +161,9 @@ class Studant:
         Retrieves the class of the student.
         """
         return self.classe
+
+    def get_gender(self):
+        return self.sex
 
 class Camp:
     studants: dict[str, Studant] = {}
@@ -231,8 +238,12 @@ class Camp:
         Saves the students to the file.
         """
         date = datetime.datetime.now().strftime("%d.%m.%Y")
+
         with open(f"engine/{date}.new", "wb") as file:
             pickle.dump(self.new, file)
+        
+        with open(f"engine/{date}.stat", "wb") as file:
+            pickle.dump(self.stat(), file)
         
         with open("engine/database.camp", "wb") as file:
             pickle.dump(self.studants, file)
@@ -248,13 +259,15 @@ class Camp:
         Returns class with most students.
         """
         bigger_class = {}
-        for studant in self.studants.values():
-            if studant.get_class() in bigger_class:
-                bigger_class[studant.get_class()] += 1
-            else:
-                bigger_class[studant.get_class()] = 1
-        bigger = max(bigger_class, key=bigger_class.get) # type: ignore
-        return Classes.get_name(bigger), bigger_class[bigger] 
+        if (len(self.studants)) > 0:
+            for studant in self.studants.values():
+                if studant.get_class() in bigger_class:
+                    bigger_class[studant.get_class()] += 1
+                else:
+                    bigger_class[studant.get_class()] = 1
+            bigger = max(bigger_class, key=bigger_class.get) # type: ignore
+            return Classes.get_name(bigger), bigger_class[bigger] 
+        return "0-15", 0
 
     @staticmethod
     def reuse():
@@ -274,3 +287,30 @@ class Camp:
         except FileNotFoundError:
             camp.new = 0
         return camp
+
+    def stat(self):
+        stat = {
+            "total": len(self.studants),
+            "new": self.new,
+            "bigger": self.bigger_class(),
+            "engaging": 0.69,
+            "male_percentage": sum(1 if studant.get_gender() == "male" else 0 for studant in self.studants.values()) / len(self.studants),
+            "new_from_yesturday": self.percentage_on_yesturday()
+        }
+        return stat
+    
+    def percentage_on_yesturday(self):
+        yesturday_new = 1
+
+        try:
+            date = datetime.datetime.now()
+            day = date.day - 1
+            month = date.month
+            year = date.year
+            file_name = f"{day}.{month}.{year}"
+            with open(f"engine/{file_name}.new", "rb") as file:
+                yesturday_new = pickle.load(file)
+        except FileNotFoundError:
+            pass
+
+        return self.new / yesturday_new
