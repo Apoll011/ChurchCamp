@@ -1,5 +1,7 @@
 import camp
+import report
 import datetime
+import threading
 from flask import Flask, render_template, request, redirect, url_for
 
 camping = camp.Camp.reuse()
@@ -53,6 +55,24 @@ def studants():
 def studants_by_class(classe):
     classe_obj: camp.Classes = camp.Classes[classe.upper()]
     return render_template("students.html", students = camping.get_all_from_classe(classe_obj), classe = camp.Classes.get_name(classe_obj))
+
+@app.route("/report")
+@app.route("/report/")
+def reporting():
+    threading.Thread(target=report_gen).start()
+    return redirect(url_for('printing'))
+
+@app.route("/printing")
+@app.route("/printing/")
+def printing():
+    return render_template("printing.html")
+
+def report_gen():
+    for classe in camp.Classes._member_names_:
+        classe_obj: camp.Classes = camp.Classes[classe.upper()]
+        classe_name = camp.Classes.get_name(classe_obj)
+        reporter = report.Report(camping.get_name_all_from_classe(classe_obj), classe_name)
+        reporter.generate_report()
 
 @app.route("/studant/<id>")
 @app.route("/studant/<id>/")

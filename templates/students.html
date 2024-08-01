@@ -20,6 +20,10 @@
 		cursor: pointer;
 	}
 
+	.dropbtn a {
+		color: white;
+	}
+
 	/* Dropdown button on hover & focus */
 	.dropbtn:hover,
 	.dropbtn:focus {
@@ -61,6 +65,7 @@
 	}
 
 	.header h3,
+	.header .print,
 	.header .dropdown {
 		display: inline-block;
 	}
@@ -79,6 +84,9 @@
 				</div>
 			</div>
 			<h3>Estudantes ({{classe}})</h3>
+			<div class="print">
+				<button class="dropbtn"><a href="/report/">Print Reports</a></button>
+			</div>
 		</div>
 		<div class="panel">
 			<div class="panel-body no-padding">
