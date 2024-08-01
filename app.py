@@ -2,7 +2,11 @@ import camp
 import report
 import datetime
 import threading
+import logging
 from flask import Flask, render_template, request, redirect, url_for
+
+log = logging.getLogger('werkzeug')
+log.setLevel(logging.ERROR)
 
 camping = camp.Camp.reuse()
 
@@ -99,4 +103,5 @@ def studant_point(id):
         return redirect(url_for('studant', id=id))
     return render_template("student.html", student = studant.json())
 
-app.run("0.0.0.0", 5133)
+if __name__ == "__main__":
+    app.run("0.0.0.0", 5133)
