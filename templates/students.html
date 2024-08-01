@@ -2,38 +2,109 @@
 {% block title %}Lista dos Estudantes{% endblock %}
 {% block body %}
 <style>
-  td {
-    cursor: pointer;
-  }
+	td {
+		cursor: pointer;
+	}
+
+	tr:hover {
+		background-color: rgb(41, 37, 37) !important;
+	}
+
+	/* Dropdown Button */
+	.dropbtn {
+		background-color: #3498DB;
+		color: white;
+		padding: 16px;
+		font-size: 16px;
+		border: none;
+		cursor: pointer;
+	}
+
+	/* Dropdown button on hover & focus */
+	.dropbtn:hover,
+	.dropbtn:focus {
+		background-color: #2980B9;
+	}
+
+	/* The container <div> - needed to position the dropdown content */
+	.dropdown {
+		position: relative;
+		display: inline-block;
+	}
+
+	/* Dropdown Content (Hidden by Default) */
+	.dropdown-content {
+		display: none;
+		position: absolute;
+		background-color: #f1f1f1;
+		min-width: 160px;
+		box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+		z-index: 1;
+	}
+
+	/* Links inside the dropdown */
+	.dropdown-content a {
+		color: black;
+		padding: 12px 16px;
+		text-decoration: none;
+		display: block;
+	}
+
+	/* Change color of dropdown links on hover */
+	.dropdown-content a:hover {
+		background-color: #ddd;
+	}
+
+	/* Show the dropdown menu (use JS to add this class to the .dropdown-content container when the user clicks on the dropdown button) */
+	.show {
+		display: block;
+	}
+
+	.header h3,
+	.header .dropdown {
+		display: inline-block;
+	}
 </style>
 <div class="col-md-12 graphs">
-  <div class="xs">
-    <h3>Estudantes ({{classe}})</h3>
-    <div class="panel panel-info" data-widget="{&quot;draggable&quot;: &quot;false&quot;}" data-widget-static="">
-      <div class="panel-body no-padding">
-        <table class="table table-striped">
-          <thead>
-            <tr class="warning">
-              <th>ID</th>
-              <th>Name</th>
-              <th>Age</th>
-              <th>Point</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for student in students %}
-            <tr onclick="window.location='/studant/{{student['id']}}';">
-              <td>{{student["id"]}}</td>
-              <td>{{student["name"]}}</td>
-              <td>{{student["age"]}}</td>
-              <td>{{student["points"]}}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+	<div class="xs">
+		<div class="header">
+			<div class="dropdown">
+				<button onclick="myFunction()" class="dropbtn">Classe</button>
+				<div id="myDropdown" class="dropdown-content">
+					<a href="/studants/">Todos</a>
+					<a href="/studants/c0_6/">Classe 0-6</a>
+					<a href="/studants/c7_9/">Classe 7-9</a>
+					<a href="/studants/c10_12/">Classe 10-12</a>
+					<a href="/studants/c13_15/">Classe 13-15</a>
+				</div>
+			</div>
+			<h3>Estudantes ({{classe}})</h3>
+		</div>
+		<div class="panel">
+			<div class="panel-body no-padding">
+				<table class="table table-striped">
+					<thead>
+						<tr">
+							<th>ID</th>
+							<th>Name</th>
+							<th>Age</th>
+							<th>Point</th>
+							</tr>
+					</thead>
+					<tbody>
+						{% for student in students %}
+						<tr onclick="window.location='/studant/{{student['id']}}';">
+							<td>{{student["id"]}}</td>
+							<td>{{student["name"]}}</td>
+							<td>{{student["age"]}}</td>
+							<td>{{student["points"]}}</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
 </div>
 {% endblock %}
 
@@ -42,4 +113,24 @@
 <!-- Metis Menu Plugin JavaScript -->
 <script src="{{ url_for('static', filename='js/metisMenu.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/custom.js') }}"></script>
+
+<script>
+	function myFunction() {
+		document.getElementById("myDropdown").classList.toggle("show");
+	}
+
+	// Close the dropdown menu if the user clicks outside of it
+	window.onclick = function (event) {
+		if (!event.target.matches('.dropbtn')) {
+			var dropdowns = document.getElementsByClassName("dropdown-content");
+			var i;
+			for (i = 0; i < dropdowns.length; i++) {
+				var openDropdown = dropdowns[i];
+				if (openDropdown.classList.contains('show')) {
+					openDropdown.classList.remove('show');
+				}
+			}
+		}
+	}
+</script>
 {% endblock %}
