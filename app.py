@@ -24,13 +24,7 @@ def convert_immutable_multidict_to_dict(immutable_multidict):
 @app.route("/")
 @app.route("/index.html")
 def index():
-    stats = {
-        "total": len(camping.studants),
-        "new": camping.new,
-        "bigger": camping.bigger_class(),
-        "engaging": 0.69,
-    }
-    return render_template("index.html", students_points = camping.get_by_scores(int(len(camping.studants)/3)), stats = stats)
+    return render_template("index.html", students_points = camping.get_by_scores(int(len(camping.studants)/3)), stats = camping.stat())
 
 @app.route("/r/", methods=('GET', 'POST'))
 def r():
