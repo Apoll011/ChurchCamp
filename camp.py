@@ -5,10 +5,6 @@ from enum import Enum
 from uuid import uuid4, UUID
 from dataclasses import dataclass
 
-PRESENCE_POINT = 40
-BOOK_POINT = 30
-VERSICLE_POINT = 30
-
 class Classes(Enum):
     C0_6 = (0, 1, 2, 3, 4, 5, 6)
     C7_9 = (7, 8, 9)
@@ -49,6 +45,14 @@ class Classes(Enum):
             case Classes.C13_15:
                 return "13-15"
 
+class Point(Enum):
+    PRESENCE = 50
+    BOOK = 20
+    VERSICLE = 30
+    PARTICIPATION = 40
+    GUEST = 10
+    GAME = 15
+
 class Studant:
     """
     Represents a student with their ID and name.
@@ -62,6 +66,7 @@ class Studant:
     classe: Classes
     points: int
     sex: str
+    days_points: dict[str, list[Point]] = {}
 
     def __init__(self, name: str, age: str, address: str, responsable_name: str, responsable_number: str, sex: str) -> None:
         self.id = uuid4()
@@ -107,16 +112,30 @@ class Studant:
         
         return Studant(name, age, address, responsable_name, responsable_number, data["sex"].lower())
     
-    def add_point(self, presence = False, book = False, versicle = False):
+    def add_point(self, presence = False, book = False, versicle = False, guest = False, game = False):
         if presence:
-            self.__increment_point(PRESENCE_POINT)
+            self.add_to_point_day(Point.PRESENCE)
 
             if book:
-                self.__increment_point(BOOK_POINT)
+                self.add_to_point_day(Point.BOOK)
             
             if versicle:
-                self.__increment_point(VERSICLE_POINT)
+                self.add_to_point_day(Point.VERSICLE)
+            
+            if guest:
+                self.add_to_point_day(Point.GUEST)
+            
+            if game:
+                self.add_to_point_day(Point.GAME)
 
+    def add_to_point_day(self, point: Point):
+        self.__increment_point(point.value)
+
+        day = datetime.datetime.now().strftime("%d")
+        if self.days_points[day] == None:
+            self.days_points[day] = [point]
+        else:
+            self.days_points[day].append(point)
 
     def __increment_point(self, value):
         self.points += value
@@ -164,6 +183,14 @@ class Studant:
 
     def get_gender(self):
         return self.sex
+
+    def len_points(self):
+        point_day = self.days_points
+        l = 0
+        for day in point_day:
+            point_list = point_day[day]
+            l += len(point_list)
+        return l
 
 class Camp:
     studants: dict[str, Studant] = {}
@@ -310,7 +337,7 @@ class Camp:
             "total": len(self.studants),
             "new": self.new,
             "bigger": self.bigger_class(),
-            "engaging": 0.69,
+            "engaging": self.get_engaging(),
             "male_percentage": sum(1 if studant.get_gender() == "male" else 0 for studant in self.studants.values()) / len(self.studants),
             "new_from_yesturday": self.percentage_on_yesturday()
         }
@@ -331,3 +358,14 @@ class Camp:
             pass
 
         return self.new / yesturday_new
+    
+    def get_engaging(self):
+        """
+        This function return the total engaging of the students:
+        Calculated Like this: Engaging = (Total actual point. point of every studant sum)/((Total Studants) * Len of Enum Points)
+        """
+        real_point = 0
+        for studant in self.studants:
+            real_point += self.studants[studant].len_points()
+        
+        return real_point / (len(self.studants) * len(Point))
