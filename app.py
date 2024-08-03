@@ -49,7 +49,7 @@ def round(num):
 @app.route("/")
 @app.route("/index.html")
 def index():
-    return render_template("index.html", round = round, is_day =False, days = days_c()) # Get a flexible Value
+    return render_template("index.html", stats = camping.stat(), round = round, is_day =False, days = days_c()) # Get a flexible Value
 
 @app.route("/day/<date>")
 @app.route("/day/<date>/")
@@ -81,7 +81,9 @@ def index_date(date):
             "new_from_yesturday": 0,
             "today": 0,
             "point_mean": 0,
-            "age_mean": 0
+            "age_mean": 0,
+            "missing": 0,
+            "students_points": []
         }
     
     return render_template("index.html", stats = stat, round = round, is_day = True, day = day, days = days) # Get a flexible Value
