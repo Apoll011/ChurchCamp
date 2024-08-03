@@ -9,6 +9,12 @@
 	tr.student:hover {
 		background-color: rgb(41, 37, 37) !important;
 	}
+	{% if is_day %}
+		.{{day}}{
+			background-color: rgb(2, 200, 255);
+			color: white!important;
+		}
+	{% endif %}
 </style>
 <div class="graphs">
 	<div class="col_3">

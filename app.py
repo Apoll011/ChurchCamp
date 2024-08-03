@@ -35,7 +35,7 @@ def round(num):
 @app.route("/")
 @app.route("/index.html")
 def index():
-    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat(), round = round) # Get a flexible Value
+    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat(), round = round, is_day =False) # Get a flexible Value
 
 @app.route("/day/<date>")
 @app.route("/day/<date>/")
