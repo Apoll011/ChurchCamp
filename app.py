@@ -1,4 +1,5 @@
 import camp
+import glob
 import report
 import pickle
 import datetime
@@ -12,6 +13,18 @@ log = logging.getLogger('werkzeug')
 camping = camp.Camp.reuse()
 
 app = Flask("ChurchCamp")
+
+def days_c():
+    """
+    Return the days saved that have stats
+    """
+    l = []
+    for file in glob.glob("./engine/*.stat"):
+        name = file.split("/")[-1].removesuffix(".stat")
+        d = datetime.datetime.strptime(name, "%d.%m.%Y")
+        l.append(f"calendar-day-{d.strftime("%Y-%m-%d")}")
+
+    return l
 
 def convert_immutable_multidict_to_dict(immutable_multidict):
     """
@@ -35,18 +48,27 @@ def round(num):
 @app.route("/")
 @app.route("/index.html")
 def index():
-    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat(), round = round, is_day =False) # Get a flexible Value
+    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat(), round = round, is_day =False, days = days_c()) # Get a flexible Value
 
 @app.route("/day/<date>")
 @app.route("/day/<date>/")
 def index_date(date):
     d = datetime.datetime.strptime(date, "%d.%m.%Y")
+
     if date == datetime.datetime.now().strftime("%d.%m.%Y"):
         return redirect(url_for('index'))
+    
+    day = f"calendar-day-{d.strftime("%Y-%m-%d")}"
+    days = days_c()
+
+    try:
+        days.remove(day)
+    except:
+        pass
+
     try:
         with open(f"engine/{date}.stat", "rb") as s:
             stat = pickle.load(s)
-
     except FileNotFoundError:
         stat = {
             "total": 0,
@@ -60,7 +82,8 @@ def index_date(date):
             "point_mean": 0,
             "age_mean": 0
         }
-    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = stat, round = round, is_day = True, day = f"calendar-day-{d.strftime("%Y-%m-%d")}") # Get a flexible Value
+    
+    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = stat, round = round, is_day = True, day = day, days = days) # Get a flexible Value
 
 @app.route("/r/", methods=('GET', 'POST'))
 def r():

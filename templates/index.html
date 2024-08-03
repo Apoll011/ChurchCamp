@@ -1,5 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Index{% endblock %}
+{% block style%}
+
+{% if is_day %}
+.{{day}}{
+background-color: rgb(2, 200, 255);
+color: white!important;
+}
+{% endif %}
+
+{% for day in days %}
+.{{day}} {
+background-color: rgb(50, 250, 255);
+color: white!important;
+}
+{% endfor %}
+{% endblock %}
 {% block body %}
 <style>
 	td {
@@ -9,12 +25,6 @@
 	tr.student:hover {
 		background-color: rgb(41, 37, 37) !important;
 	}
-	{% if is_day %}
-		.{{day}}{
-			background-color: rgb(2, 200, 255);
-			color: white!important;
-		}
-	{% endif %}
 </style>
 <div class="graphs">
 	<div class="col_3">

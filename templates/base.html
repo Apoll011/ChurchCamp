@@ -36,6 +36,10 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
     <!-- Graph JavaScript -->
     <script src="{{ url_for('static', filename='js/d3.v3.js') }}"></script>
     <script src="{{ url_for('static', filename='js/rickshaw.js') }}"></script>
+    <style>
+        {% block style %}
+            {% endblock %}
+    </style>
 </head>
 
 <body>
