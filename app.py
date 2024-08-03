@@ -90,7 +90,8 @@ def index_date(date):
 def r():
     if request.method == 'POST':
         student_j = convert_immutable_multidict_to_dict(request.form)    
-        camping.add_studant(student_j)
+        id = camping.add_studant(student_j)
+        camping.add_point(id, {"presence": True})
         return redirect(url_for('register'))
     return render_template("register.html")
 

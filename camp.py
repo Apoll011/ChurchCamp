@@ -199,7 +199,8 @@ class Camp:
         self.studants[studant.get_id()] = studant
         self.new += 1
         self.save()
-
+        return studant.get_id()
+    
     def get_all_from_classe(self, classe: Classes) -> list[dict[str, str | int]]:
         s_c = []
         for studant_id in self.studants:
