@@ -36,6 +36,12 @@ def round(num):
 def index():
     return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat(), round = round) # Get a flexible Value
 
+@app.route("/day/<date>")
+@app.route("/day/<date>/")
+def index_date():
+    
+    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat(), round = round) # Get a flexible Value
+
 @app.route("/r/", methods=('GET', 'POST'))
 def r():
     if request.method == 'POST':
