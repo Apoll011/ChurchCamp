@@ -356,6 +356,7 @@ class Camp:
             "point_mean": self.get_mean_point(),
             "age_mean": self.get_mean_age(),
             "students_points": self.get_top_by_class(NUMBER_OF_WINNER_BY_CLASS),
+            "missing": self.get_missing_today()
         }
         return stat
     
@@ -411,3 +412,16 @@ class Camp:
             return sum(self.studants[student].get_age() for student in self.studants)  / len(self.studants)
         except ZeroDivisionError:
             return 0
+    
+    def get_missing_today(self):
+        p_yesturday = 0
+        try:
+            date = datetime.datetime.now()
+            yesterday = date - datetime.timedelta(days=1)
+            file_name = yesterday.strftime("%d.%m.%Y")
+            with open(f"engine/{file_name}.stat", "rb") as file:
+                p_yesturday = pickle.load(file)["today"]
+        except FileNotFoundError:
+            pass
+        m = self.presence_today() - self.new - p_yesturday
+        return m
