@@ -1,5 +1,6 @@
 import camp
 import report
+import pickle
 import datetime
 import threading
 import logging
@@ -38,9 +39,25 @@ def index():
 
 @app.route("/day/<date>")
 @app.route("/day/<date>/")
-def index_date():
-    
-    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat(), round = round) # Get a flexible Value
+def index_date(date):
+    try:
+        with open(f"engine/{date}.stat", "rb") as s:
+            stat = pickle.load(s)
+
+    except FileNotFoundError:
+        stat = {
+            "total": 0,
+            "new":0 ,
+            "bigger": 0,
+            "engaging": 0,
+            "male_percentage": 0,
+            "male_number": 0,
+            "new_from_yesturday": 0,
+            "today": 0,
+            "point_mean": 0,
+            "age_mean": 0
+        }
+    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = stat, round = round) # Get a flexible Value
 
 @app.route("/r/", methods=('GET', 'POST'))
 def r():
