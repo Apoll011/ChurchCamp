@@ -40,6 +40,7 @@ def index():
 @app.route("/day/<date>")
 @app.route("/day/<date>/")
 def index_date(date):
+    d = datetime.datetime.strptime(date, "%d.%m.%Y")
     if date == datetime.datetime.now().strftime("%d.%m.%Y"):
         return redirect(url_for('index'))
     try:
@@ -59,7 +60,7 @@ def index_date(date):
             "point_mean": 0,
             "age_mean": 0
         }
-    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = stat, round = round) # Get a flexible Value
+    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = stat, round = round, is_day = True, day = f"calendar-day-{d.strftime("%Y-%m-%d")}") # Get a flexible Value
 
 @app.route("/r/", methods=('GET', 'POST'))
 def r():
