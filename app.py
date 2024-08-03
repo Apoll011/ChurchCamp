@@ -143,7 +143,7 @@ def studant(id):
             pass
         return render_template("student.html", student = json, points_of_day = points_of_day, day = day)
     else:
-        return "Not Found"
+        return render_template("student_not_found.html")
 
 @app.route("/studant/<id>/point/", methods=('GET', 'POST'))
 def studant_point(id):
