@@ -371,7 +371,7 @@
       classes: this.options.targets.day + extraClasses,
       events: eventsToday,
       date: day,
-      form: day.format("YYYY.MM.DD")
+      form: day.format("DD.MM.YYYY")
     });
   };
 
