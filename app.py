@@ -5,6 +5,7 @@ import pickle
 import datetime
 import threading
 import logging
+from config import *
 from flask import Flask, render_template, request, redirect, url_for
 
 log = logging.getLogger('werkzeug')
@@ -48,7 +49,7 @@ def round(num):
 @app.route("/")
 @app.route("/index.html")
 def index():
-    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = camping.stat(), round = round, is_day =False, days = days_c()) # Get a flexible Value
+    return render_template("index.html", students_points = camping.get_top_by_class(NUMBER_OF_WINNER_BY_CLASS), stats = camping.stat(), round = round, is_day =False, days = days_c()) # Get a flexible Value
 
 @app.route("/day/<date>")
 @app.route("/day/<date>/")
@@ -83,7 +84,7 @@ def index_date(date):
             "age_mean": 0
         }
     
-    return render_template("index.html", students_points = camping.get_top_by_class(6), stats = stat, round = round, is_day = True, day = day, days = days) # Get a flexible Value
+    return render_template("index.html", students_points = camping.get_top_by_class(NUMBER_OF_WINNER_BY_CLASS), stats = stat, round = round, is_day = True, day = day, days = days) # Get a flexible Value
 
 @app.route("/r/", methods=('GET', 'POST'))
 def r():

@@ -1,6 +1,7 @@
 import json
 import pickle
 import datetime
+from config import *
 from enum import Enum
 from uuid import uuid4, UUID
 
@@ -22,15 +23,15 @@ class Classes(Enum):
     def get_responsable(classe: 'Classes'):
         match classe:
             case Classes.C0_6:
-                return "Vera"
+                return CLASSE_RESPONSABLE["0_6"]
             case Classes.C7_9:
-                return "Tina"
+                return CLASSE_RESPONSABLE["7_9"]
             case Classes.C10_12:
-                return "Suzy"
+                return CLASSE_RESPONSABLE["10_12"]
             case Classes.C13_15:
-                return "Celia"
+                return CLASSE_RESPONSABLE["13_15"]
             case _:
-                return "Pr. Eudo"
+                return CLASSE_RESPONSABLE["default"]
     
     @staticmethod
     def get_name(classe: 'Classes'):
@@ -43,14 +44,6 @@ class Classes(Enum):
                 return "10-12"
             case Classes.C13_15:
                 return "13-15"
-
-class Point(Enum):
-    PRESENCE = 50
-    BOOK = 20
-    VERSICLE = 30
-    PARTICIPATION = 40
-    GUEST = 10
-    GAME = 15
 
 class PointSystem:
     def __init__(self):
@@ -130,7 +123,7 @@ class Studant(PointSystem):
         age = data["age"]
         
         if data["address"] == "":
-            address = "Mindelo"
+            address = DEFAULT_ADDRESS
         else:
             address = data["address"]
 
@@ -142,7 +135,7 @@ class Studant(PointSystem):
             responsable_name = data["responsable"]
         
         if data["responsable_number"] == "":
-            responsable_number = "+238 000000000" #TODO: Change this to Church Number
+            responsable_number = DEFAULT_NUMBER
         else:
             responsable_number = data["responsable_number"]
         
