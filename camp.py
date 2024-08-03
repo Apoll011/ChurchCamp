@@ -375,7 +375,10 @@ class Camp:
                 yesturday_new = pickle.load(file)
         except FileNotFoundError:
             pass
-        return self.new / yesturday_new
+        try:
+            return self.new / yesturday_new
+        except ZeroDivisionError:
+            return 0
     
     def get_engaging(self):
         """
@@ -403,7 +406,13 @@ class Camp:
         return sum(1 if self.studants[student].get_presence_today() else 0 for student in self.studants)
 
     def get_mean_point(self):
-        return sum(self.studants[student].total_points for student in self.studants) / len(self.studants)
+        try:
+            return sum(self.studants[student].total_points for student in self.studants) / len(self.studants)
+        except ZeroDivisionError:
+            return 0
     
     def get_mean_age(self):
-        return sum(self.studants[student].get_age() for student in self.studants)  / len(self.studants)
+        try:
+            return sum(self.studants[student].get_age() for student in self.studants)  / len(self.studants)
+        except ZeroDivisionError:
+            return 0

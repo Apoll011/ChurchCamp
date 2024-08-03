@@ -6,7 +6,7 @@ import logging
 from flask import Flask, render_template, request, redirect, url_for
 
 log = logging.getLogger('werkzeug')
-log.setLevel(logging.ERROR)
+
 
 camping = camp.Camp.reuse()
 
