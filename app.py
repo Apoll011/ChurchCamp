@@ -40,6 +40,8 @@ def index():
 @app.route("/day/<date>")
 @app.route("/day/<date>/")
 def index_date(date):
+    if date == datetime.datetime.now().strftime("%d.%m.%Y"):
+        return redirect(url_for('index'))
     try:
         with open(f"engine/{date}.stat", "rb") as s:
             stat = pickle.load(s)
