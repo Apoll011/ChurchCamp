@@ -354,7 +354,8 @@ class Camp:
             "new_from_yesturday": self.percentage_on_yesturday(),
             "today": self.presence_today(),
             "point_mean": self.get_mean_point(),
-            "age_mean": self.get_mean_age()
+            "age_mean": self.get_mean_age(),
+            "students_points": self.get_top_by_class(NUMBER_OF_WINNER_BY_CLASS),
         }
         return stat
     

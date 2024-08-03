@@ -259,7 +259,7 @@ color: white!important;
 						</tr>
 					</thead>
 					<tbody>
-						{% for student in students_points %}
+						{% for student in stats["students_points"] %}
 						<tr class="student" onclick="window.location='/studant/{{student['id']}}';">
 							<td>{{student["class"]}}</td>
 							<td>{{student["name"]}}</td>
