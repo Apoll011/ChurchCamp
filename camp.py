@@ -423,5 +423,5 @@ class Camp:
                 p_yesturday = pickle.load(file)["today"]
         except FileNotFoundError:
             pass
-        m = self.presence_today() - self.new - p_yesturday
+        m = p_yesturday - self.presence_today() - self.new
         return m
