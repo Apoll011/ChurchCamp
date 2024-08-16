@@ -1,6 +1,7 @@
 import json
 import pickle
 import datetime
+import glob
 from config import *
 from enum import Enum
 from uuid import uuid4, UUID
@@ -385,7 +386,7 @@ class Camp:
         for studant in self.studants:
             real_point += self.studants[studant].len_points
         if len(self.studants) > 0:
-            return real_point / (len(self.studants) * len(Point))
+            return real_point / (len(self.studants) * len(Point) * self.len_of_stated_days())
         else:
             return 0
 
@@ -415,3 +416,6 @@ class Camp:
     
     def get_missing_today(self):
         return len(self.studants) - self.presence_today()
+
+    def len_of_stated_days(self):
+        return len(glob.glob("./engine/*.stat"))
