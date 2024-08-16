@@ -380,15 +380,21 @@ class Camp:
     def get_engaging(self):
         """
         This function return the total engaging of the students:
-        Calculated Like this: Engaging = (Total actual point. point of every studant sum)/((Total Studants) * Len of Enum Points)
         """
+        engaging_point = 0
+        
         real_point = 0
         for studant in self.studants:
             real_point += self.studants[studant].len_points
         if len(self.studants) > 0:
-            return real_point / (len(self.studants) * len(Point) * self.len_of_stated_days())
-        else:
-            return 0
+            engaging_point =  real_point / (len(self.studants) * len(Point) * self.len_of_stated_days())
+        
+        presente_percentage = (self.presence_today() / len(self.studants))
+    
+        final_engaging = (ENGAGING_POINTS_WEIGHT * engaging_point) + (ENGAGING_PRESENCE_WEIGHT * presente_percentage)
+        
+        return final_engaging
+
 
     def male_percentage(self):
         if len(self.studants) > 0:
