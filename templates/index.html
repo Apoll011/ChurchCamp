@@ -218,6 +218,15 @@ color: white!important;
 			</div>
 			<div class="panel-body">
 				<ul class="list-unstyled">
+					<li>Percentagem de novos Estudantes em relação A Ontem<div class="text-success pull-right">
+							{{round(stats["new_from_yesturday"]*100)}}%</div>
+					</li>
+					<li>Crianças que vieram Hoje<div class="text-success pull-right">
+							{{stats["today"]}}</div>
+					</li>
+					<li>Nao vieram Hoje<div class="text-success pull-right">
+							{{stats["missing"]}}</div>
+					</li>
 					<li>Percentagem de Garotos<div class="text-success pull-right">
 							{{stats["male_number"]}} ({{round(stats["male_percentage"]*100)}}%)
 						</div>
@@ -227,20 +236,11 @@ color: white!important;
 							%}{{round((1
 							- stats["male_percentage"])*100)}}{% endif %}%)</div>
 					</li>
-					<li>Percentagem de novos Estudantes em relação A Ontem<div class="text-success pull-right">
-							{{round(stats["new_from_yesturday"]*100)}}%</div>
-					</li>
-					<li>Crianças que vieram Hoje<div class="text-success pull-right">
-							{{stats["today"]}}</div>
-					</li>
 					<li>Media de Pontos<div class="text-success pull-right">
 							{{round(stats["point_mean"])}}</div>
 					</li>
 					<li>Media de Idade<div class="text-success pull-right">
 							{{round(stats["age_mean"])}}</div>
-					</li>
-					<li>Nao vieram Hoje<div class="text-success pull-right">
-							{{stats["missing"]}}</div>
 					</li>
 				</ul>
 			</div>
