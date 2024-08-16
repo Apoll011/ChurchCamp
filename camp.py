@@ -414,14 +414,4 @@ class Camp:
             return 0
     
     def get_missing_today(self):
-        p_yesturday = 0
-        try:
-            date = datetime.datetime.now()
-            yesterday = date - datetime.timedelta(days=1)
-            file_name = yesterday.strftime("%d.%m.%Y")
-            with open(f"engine/{file_name}.stat", "rb") as file:
-                p_yesturday = pickle.load(file)["today"]
-        except FileNotFoundError:
-            pass
-        m = p_yesturday - self.presence_today() - self.new
-        return m
+        return len(self.studants) - self.presence_today()
